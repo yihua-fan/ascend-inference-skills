@@ -7,6 +7,20 @@ description: 通过 SSH 在指定容器内使用 AISBench，对已部署模型�
 
 对用户指定的已部署服务执行精度测试，交付 Markdown 报告及可追溯的 AISBench 日志、配置和原始结果。由模型编排 SSH 和容器操作；辅助脚本只生成本次测试材料，不连接服务器。
 
+## 调用示例
+
+```text
+$acc-tester 完成指定数据集的精度测试
+
+机器信息：ssh root@xxx.xxx.xxx.xxx
+容器名称：xxx
+部署脚本：/mnt/share/xxx/xxx
+数据集：gpqa第1次、gpqa第2次、mmmu_pro
+评测配置（可选）：沿用默认配置
+```
+
+默认评测配置见：[model-defaults.json](skills/acc-tester/assets/model-defaults.json)
+
 ## 收集最少输入
 
 必须有：SSH 机器信息、**容器名称**、**部署脚本路径**和有序数据集列表。缺少部署脚本路径时必须提示用户补充，不能用服务 IP 和端口代替。数据集不采用固定白名单；保留列表顺序和重复项，例如 `gpqa第1次 → aime2026 → gpqa第2次`。对于未内置的数据集，先发现当前 AISBench 配置及官方数据准备方法；只有候选口径存在歧义或缺少必要信息时才询问，不要求用户自己查导入路径。

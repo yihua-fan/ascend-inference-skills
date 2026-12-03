@@ -7,6 +7,21 @@ description: 使用 SSH 和容器内 aisbench 工具测试已部署模型的指�
 
 为用户指定的模型和 case 完成可追溯的测试与中文报告。按实际环境适配，不预设特定模型的启动参数、固定 DP、NPU 数、case 数或端口。本目录内的说明和模板构成完整工作流。
 
+## 调用示例
+
+```text
+$perf-tester 测试以下已部署模型的性能 case
+
+机器信息：ssh root@xxx.xxx.xxx.xxx
+容器名称：xxx
+部署脚本：/mnt/share/xxx/xxx
+
+测试 case：
+1. 纯 P 输入 16k，输出 1，配置 Prefix Cache 命中率 0%，卡 TTFT 4s
+2. 纯 D 输入 16k，输出 1k，配置 Prefix Cache 命中率 100%，卡 TPOT 20ms
+3. 完整 PD：输入 16k，输出 1k，配置 Prefix Cache 命中率 90%，卡 TTFT 10s，卡 TPOT 20ms
+```
+
 ## 收集输入并形成计划
 
 1. 收集 **SSH 机器/别名、已安装 aisbench 的测试容器名称、部署脚本路径、测试 case** 四类基础输入，复用对话已有信息。case 需明确场景 P/D/PD、输入/输出 token 数、目标缓存比例和相应时延阈值。基础目标缺失时一次列出真实缺项，不用样例值补齐；可先进行已授权机器上的只读发现，不因缺少可查询字段反复询问。
