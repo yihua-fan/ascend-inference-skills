@@ -1,0 +1,21 @@
+{
+  "ssh": "ssh user@host.example",
+  "container": "evaluation-container",
+  "remote_root": "/workspace/accuracy-runs",
+  "endpoint": {
+    "host_ip": "service.example",
+    "host_port": 8000,
+    "model": "served-model",
+    "path": "",
+    "url": ""
+  },
+  "datasets": [
+    {"name": "gpqa", "label": "gpqa第1次"},
+    {"name": "mmmu_pro", "label": "mmmu_pro"},
+    {"name": "gpqa", "label": "gpqa第2次"}
+  ],
+  "dataset_paths": {
+    "gpqa": "/workspace/datasets/gpqa",
+    "mmmu_pro": "/workspace/datasets/mmmu_pro/MMMU_Pro_10c.tsv"
+  }
+}

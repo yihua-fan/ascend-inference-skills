@@ -1,0 +1,15 @@
+{
+  "stream": false,
+  "request_rate": 0,
+  "use_timestamp": false,
+  "retry": 2,
+  "max_out_len": 55000,
+  "batch_size": 16,
+  "trust_remote_code": false,
+  "generation_kwargs": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "top_k": 0,
+    "ignore_eos": false
+  }
+}

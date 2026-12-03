@@ -7,6 +7,7 @@
 | Skill | 用途 |
 | --- | --- |
 | [perf-tester](skills/perf-tester/SKILL.md) | 对已部署模型执行指定在线推理性能 case，完成有限探索、复测与验收 |
+| [acc-tester](skills/acc-tester/SKILL.md) | 对已部署模型执行指定数据集的精度测试 |
 
 ## 在 Codex 中安装和使用
 
@@ -46,3 +47,17 @@ $perf-tester 测试以下已部署模型的性能 case
 2. 纯 D 输入 16k，输出 1k，配置 Prefix Cache 命中率 100%，卡 TPOT 20ms
 3. 完整 PD：输入 16k，输出 1k，配置 Prefix Cache 命中率 90%，卡 TTFT 10s，卡 TPOT 20ms
 ```
+
+`acc-tester` 调用示例：
+
+```text
+$acc-tester 完成指定数据集的精度测试
+
+机器信息：ssh root@xxx.xxx.xxx.xxx
+容器名称：xxx
+部署脚本：/mnt/share/xxx/xxx
+数据集：gpqa第1次、gpqa第2次、mmmu_pro
+评测配置（可选）：沿用默认配置
+```
+
+默认评测配置见：[model-defaults.json](skills/acc-tester/assets/model-defaults.json)
