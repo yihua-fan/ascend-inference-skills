@@ -1,0 +1,146 @@
+{
+  "model": "example-model@revision-1",
+  "case_id": "p16",
+  "selected_iteration": 2,
+  "selection_reason": "离线虚构样例，按预先约定采用第二遍；不代表实际测量。",
+  "final_runs": [
+    {
+      "iteration": 1,
+      "parameters": {
+        "concurrency": 4,
+        "data_num": 16,
+        "request_rate": 0.8
+      },
+      "mode": "default_perf",
+      "statistic": "mean",
+      "service_fingerprint": "fixture-only-not-a-real-service-hash",
+      "prefix_caching": false,
+      "started_at": "2026-01-01T00:00:00Z",
+      "ended_at": "2026-01-01T00:01:00Z",
+      "command": "cd /opt/aisbench_auto_tools_prefix && python3 aisbench_test.py --input_len 16384 --output_len 1 --data_num 16 --concurrency 4 --request_rate 0.8 --dataset_type prefix_cache --repeat_rate 0% --prefix_num 1 --prefix_test",
+      "exit_code": 0,
+      "successful_requests": 16,
+      "failed_requests": 0,
+      "length_verified": true,
+      "steady_state_valid": null,
+      "reset_ok": true,
+      "reset_evidence": "fixture/r1/reset.json",
+      "cache_behavior_verified": true,
+      "cache_evidence": "fixture/r1/cache-metrics.json",
+      "metrics": {
+        "ttft_ms": 3100,
+        "tpot_ms": null,
+        "qps": 0.7,
+        "output_tps": 0.7,
+        "cache_hit_pct": 0,
+        "system_concurrency": 2.17,
+        "ttft_mean_ms": 3100,
+        "tpot_mean_ms": null,
+        "itl_ms": null,
+        "input_tps": 11468.8
+      },
+      "field_mapping": "离线虚构夹具：系统并发、TTFT/TPOT mean ms、ITL mean ms、QPS、输入/输出 token/s 映射到 metrics；单卡值由总吞吐和 device_accounting 计算，无真实测量。",
+      "log_path": "fixture/r1/console.log",
+      "raw_result_path": "fixture/r1/result.json",
+      "service_logs": [
+        "fixture/p.log",
+        "fixture/d.log"
+      ],
+      "speculative_enabled": false,
+      "metric_notes": {
+        "tpot_mean_ms": "输出仅一个 token，不适用",
+        "itl_ms": "输出仅一个 token，不适用"
+      },
+      "measurement_scope": "离线虚构夹具：default_perf 全测试统计窗口，覆盖本例全部服务实例；ITL 为 mean ms。",
+      "device_accounting": {
+        "P": {
+          "verified": true,
+          "card_count": 8,
+          "hardware": "离线虚构 A3 示例，每物理卡映射 2 个设备；不是其他环境默认值",
+          "parallelism": "TP4PP4EP16，单实例组",
+          "deployment_evidence": "fixture/p-deployment.snapshot",
+          "mapping_evidence": "fixture/p-device-map.json",
+          "basis": "离线示例：16 个参与逻辑设备映射到 8 张不同物理卡；EP 与已有设备组重叠，不额外相乘。"
+        },
+        "D": {
+          "verified": true,
+          "card_count": 8,
+          "hardware": "离线虚构 A3 示例，每物理卡映射 2 个设备；不是其他环境默认值",
+          "parallelism": "TP4DP4EP16，单实例组",
+          "deployment_evidence": "fixture/d-deployment.snapshot",
+          "mapping_evidence": "fixture/d-device-map.json",
+          "basis": "离线示例：16 个参与逻辑设备映射到 8 张不同物理卡；EP 与已有设备组重叠，不额外相乘。"
+        }
+      }
+    },
+    {
+      "iteration": 2,
+      "parameters": {
+        "concurrency": 4,
+        "data_num": 16,
+        "request_rate": 0.8
+      },
+      "mode": "default_perf",
+      "statistic": "mean",
+      "service_fingerprint": "fixture-only-not-a-real-service-hash",
+      "prefix_caching": false,
+      "started_at": "2026-01-01T00:02:00Z",
+      "ended_at": "2026-01-01T00:03:00Z",
+      "command": "cd /opt/aisbench_auto_tools_prefix && python3 aisbench_test.py --input_len 16384 --output_len 1 --data_num 16 --concurrency 4 --request_rate 0.8 --dataset_type prefix_cache --repeat_rate 0% --prefix_num 1 --prefix_test",
+      "exit_code": 0,
+      "successful_requests": 16,
+      "failed_requests": 0,
+      "length_verified": true,
+      "steady_state_valid": null,
+      "reset_ok": true,
+      "reset_evidence": "fixture/r2/reset.json",
+      "cache_behavior_verified": true,
+      "cache_evidence": "fixture/r2/cache-metrics.json",
+      "metrics": {
+        "ttft_ms": 3000,
+        "tpot_ms": null,
+        "qps": 0.8,
+        "output_tps": 0.8,
+        "cache_hit_pct": 0,
+        "system_concurrency": 2.4,
+        "ttft_mean_ms": 3000,
+        "tpot_mean_ms": null,
+        "itl_ms": null,
+        "input_tps": 13107.2
+      },
+      "field_mapping": "离线虚构夹具：系统并发、TTFT/TPOT mean ms、ITL mean ms、QPS、输入/输出 token/s 映射到 metrics；单卡值由总吞吐和 device_accounting 计算，无真实测量。",
+      "log_path": "fixture/r2/console.log",
+      "raw_result_path": "fixture/r2/result.json",
+      "service_logs": [
+        "fixture/p.log",
+        "fixture/d.log"
+      ],
+      "speculative_enabled": false,
+      "metric_notes": {
+        "tpot_mean_ms": "输出仅一个 token，不适用",
+        "itl_ms": "输出仅一个 token，不适用"
+      },
+      "measurement_scope": "离线虚构夹具：default_perf 全测试统计窗口，覆盖本例全部服务实例；ITL 为 mean ms。",
+      "device_accounting": {
+        "P": {
+          "verified": true,
+          "card_count": 8,
+          "hardware": "离线虚构 A3 示例，每物理卡映射 2 个设备；不是其他环境默认值",
+          "parallelism": "TP4PP4EP16，单实例组",
+          "deployment_evidence": "fixture/p-deployment.snapshot",
+          "mapping_evidence": "fixture/p-device-map.json",
+          "basis": "离线示例：16 个参与逻辑设备映射到 8 张不同物理卡；EP 与已有设备组重叠，不额外相乘。"
+        },
+        "D": {
+          "verified": true,
+          "card_count": 8,
+          "hardware": "离线虚构 A3 示例，每物理卡映射 2 个设备；不是其他环境默认值",
+          "parallelism": "TP4DP4EP16，单实例组",
+          "deployment_evidence": "fixture/d-deployment.snapshot",
+          "mapping_evidence": "fixture/d-device-map.json",
+          "basis": "离线示例：16 个参与逻辑设备映射到 8 张不同物理卡；EP 与已有设备组重叠，不额外相乘。"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "ssh": {
+    "target": "inference-lab"
+  },
+  "container": "bench-client",
+  "deployments": [
+    {
+      "script": "/srv/inference/start.sh"
+    }
+  ],
+  "cases": [
+    {
+      "scenario": "P",
+      "input_len": 16384,
+      "output_len": 1,
+      "target_cache_pct": 0,
+      "limits": {
+        "ttft_ms": 4000
+      }
+    }
+  ]
+}

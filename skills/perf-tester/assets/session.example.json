@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "model": "example-model@revision-1",
+  "ssh": {
+    "target": "inference-lab",
+    "port": 22
+  },
+  "endpoint": "http://192.0.2.10:8000",
+  "container": "bench-client",
+  "deployments": [
+    {
+      "ssh_target": "inference-lab",
+      "location": "host",
+      "script": "/srv/inference/start.sh",
+      "role": "P/D"
+    }
+  ],
+  "tool": {
+    "workdir": "/opt/aisbench_auto_tools_prefix",
+    "python": "python3",
+    "script": "aisbench_test.py",
+    "supports_npu_num": false
+  },
+  "environment": {
+    "max_model_len": 32768,
+    "npu_count": 8,
+    "decode_dp": 4,
+    "kv_tokens_per_dp": 262144,
+    "kv_scope_verified": true,
+    "capacity_source": "离线虚构样例；真实使用需替换为 D 日志证据"
+  },
+  "budget": {
+    "max_exploration_runs": 8,
+    "run_timeout_seconds": 1800,
+    "health_timeout_seconds": 600
+  },
+  "cases": [
+    {
+      "id": "p16",
+      "scenario": "P",
+      "input_len": 16384,
+      "output_len": 1,
+      "target_cache_pct": 0,
+      "prefix_num": 1,
+      "statistic": "mean",
+      "limits": {
+        "ttft_ms": 4000
+      }
+    },
+    {
+      "id": "d16",
+      "scenario": "D",
+      "input_len": 16384,
+      "output_len": 1024,
+      "target_cache_pct": 100,
+      "prefix_num": 1,
+      "statistic": "mean",
+      "limits": {
+        "tpot_ms": 20
+      }
+    },
+    {
+      "id": "pd16",
+      "scenario": "PD",
+      "input_len": 16384,
+      "output_len": 1024,
+      "target_cache_pct": 0,
+      "prefix_num": 1,
+      "statistic": "mean",
+      "limits": {
+        "ttft_ms": 4000,
+        "tpot_ms": 20
+      },
+      "p_baseline_id": "p16"
+    }
+  ]
+}
