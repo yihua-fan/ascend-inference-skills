@@ -1,0 +1,4 @@
+[
+  {"id": "p_01", "base_url": "http://p-host:8000"},
+  {"id": "d_01", "base_url": "http://d-host:8000"}
+]

@@ -19,7 +19,7 @@ $acc-tester 完成指定数据集的精度测试
 评测配置（可选）：沿用默认配置
 ```
 
-默认评测配置见：[model-defaults.json](skills/acc-tester/assets/model-defaults.json)
+默认评测配置见：[model-defaults.json](assets/model-defaults.json)
 
 ## 收集最少输入
 

@@ -1,0 +1,9 @@
+{
+  "input_len": 16384,
+  "output_len": 1024,
+  "concurrency": 4,
+  "request_rate": 0,
+  "prefix_percent": 100,
+  "prefix_num": 1,
+  "prefix_test": true
+}

@@ -8,6 +8,7 @@
 | --- | --- |
 | [perf-tester](skills/perf-tester/SKILL.md) | 对已部署模型执行指定在线推理性能 case，完成有限探索、复测与验收 |
 | [acc-tester](skills/acc-tester/SKILL.md) | 对已部署模型执行指定数据集的精度测试 |
+| [profiling-collector](skills/profiling-collector/SKILL.md) | 采集并解析指定时长的 profiling |
 
 ## 在 Codex 中安装和使用
 
@@ -61,3 +62,17 @@ $acc-tester 完成指定数据集的精度测试
 ```
 
 默认评测配置见：[model-defaults.json](skills/acc-tester/assets/model-defaults.json)
+
+`profiling-collector` 调用示例：
+
+```text
+$profiling-collector 采集 1s profiling
+
+机器信息：ssh root@xxx.xxx.xxx.xxx
+容器名称：xxx
+部署脚本：/mnt/share/xxx/xxx
+性能测试case（可选）：输入 128k，输出 1k，配置 Prefix Cache 命中率 100%
+```
+
+默认性能测试 case 见 [load-defaults.json](skills/profiling-collector/assets/load-defaults.json)
+多实例或 P/D 分离场景默认采集全部模型实例；指定实例时仅采集所选实例。
