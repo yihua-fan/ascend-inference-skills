@@ -9,6 +9,7 @@
 | [perf-tester](skills/perf-tester/SKILL.md) | 对已部署模型执行指定在线推理性能 case，完成有限探索、复测与验收 |
 | [acc-tester](skills/acc-tester/SKILL.md) | 对已部署模型执行指定数据集的精度测试 |
 | [profiling-collector](skills/profiling-collector/SKILL.md) | 采集并解析指定时长的 profiling |
+| [vllm-ascend-setup](skills/vllm-ascend-setup/SKILL.md) | 在指定容器中安装指定版本的 vLLM、vLLM-Ascend |
 
 ## 在 Codex 中安装和使用
 
@@ -34,7 +35,7 @@ https://github.com/yihua-fan/ascend-inference-skills/tree/main/skills/perf-teste
 
 安装完成后，通过 `$<skill-name>` 调用对应 Skill。
 
-`perf-tester` 调用示例：
+#### `perf-tester` 调用示例
 
 ```text
 $perf-tester 测试以下已部署模型的性能 case
@@ -49,7 +50,7 @@ $perf-tester 测试以下已部署模型的性能 case
 3. 完整 PD：输入 16k，输出 1k，配置 Prefix Cache 命中率 90%，卡 TTFT 10s，卡 TPOT 20ms
 ```
 
-`acc-tester` 调用示例：
+#### `acc-tester` 调用示例
 
 ```text
 $acc-tester 完成指定数据集的精度测试
@@ -63,7 +64,7 @@ $acc-tester 完成指定数据集的精度测试
 
 默认评测配置见：[model-defaults.json](skills/acc-tester/assets/model-defaults.json)
 
-`profiling-collector` 调用示例：
+#### `profiling-collector` 调用示例
 
 ```text
 $profiling-collector 采集 1s profiling
@@ -76,3 +77,16 @@ $profiling-collector 采集 1s profiling
 
 默认性能测试 case 见 [load-defaults.json](skills/profiling-collector/assets/load-defaults.json)
 多实例或 P/D 分离场景默认采集全部模型实例；指定实例时仅采集所选实例。
+
+#### `vllm-ascend-setup` 调用示例
+
+```text
+$vllm-ascend-setup 安装指定版本的vllm和vllm-ascend
+vllm: 0.33.0
+vllm-ascend: 在main最新叠加PR20946
+
+机器信息：ssh root@xxx.xxx.xxx.xxx
+容器名称：xxx
+```
+
+仅指定一个组件时只处理该组件。若目标源码与实际安装均已满足要求，则跳过该组件的源码切换、编译和安装。未指定基线时，在容器当前镜像源码上叠加 PR/commit/patch；明确要求 main 最新时，先获取远程 main 的最新提交。默认使用 `/vllm-workspace` 下的源码目录，无法确认可复用现有算子时执行全量编译。示例版本与 PR 仅表示输入格式，使用时按实际需要指定。
