@@ -12,7 +12,7 @@
 
 ## 约束与单位
 
-- `k=1024` token。时延归一为 ms，QPS 为 request/s，TPS 为输出 token/s，缓存和采信率输出为百分数。
+- `k=1024` token。时延归一为 ms，QPS 为 request/s，TPS 为输出 token/s，缓存命中率使用百分数，投机采信率使用比例（单位为 1）。
 - TTFT/TPOT 未指定统计量时采用 mean，未指定前缀数时采用单前缀（prefix_num=1），在运行计划与报告明示。若用户要求 p99，读取对应列并统一对照统计量，不以均值替代；多前缀/池化需求按用户指定或实际场景核实，不能擅自套用单前缀默认值。
 - 报告中适用的 TTFT/TPOT 平均列记录同一结果窗口的 mean；如果验收使用 p99 等分位数，另行保留验收值。ITL 默认记录 mean ms，不能用 TPOT 代替。系统并发和输入/输出总吞吐读取测试结果，不以命令设置值或理论值替代；单卡吞吐按 [物理卡计数](device-accounting.md) 从实测总吞吐计算，记录 P/D 物理卡分母及依据。
 - `target_cache_pct` 表示数据集目标重复率。实测前缀命中统计必须注明 HBM、external 等范围、计数来源与时间窗。用户未规定误差容限时，不擅自新增“偏差小于某百分比”规则；明显不符时先查原因。
@@ -63,10 +63,12 @@ QPS 劣化 % = (1 - QPS_PD / QPS_P) * 100
 纯 P 的采信率列填 `/`；D/PD 未启用投机解码记 N/A。启用时从同轮、全部相关 D 实例统计 accepted/drafted token 数：
 
 ```text
-acceptance_pct = sum(accepted_delta) / sum(drafted_delta)
+acceptance_ratio = sum(accepted_delta) / sum(drafted_delta)
 ```
-单位：1
-可使用窗口内日志增量；若使用累计 `/metrics`，按实例、标签序列分别取开始与结束差值，再汇总。常见指标是 `vllm:spec_decode_num_accepted_tokens_total` 和 `vllm:spec_decode_num_draft_tokens_total`，须对照当前版本核实。用实例/进程身份及启动时间验证窗口内无重启，不能只检查负差值（重置后可能又增长到更大值）。缺实例、重启、零分母、重复采样时记 N/A 并说明；禁止直接平均百分比。
+
+采信率取值范围为 `[0, 1]`，单位为 1。例如采信 8 个、草拟 10 个 token，记录为 `0.8`。
+
+可使用窗口内日志增量；若使用累计 `/metrics`，按实例、标签序列分别取开始与结束差值，再汇总。常见指标是 `vllm:spec_decode_num_accepted_tokens_total` 和 `vllm:spec_decode_num_draft_tokens_total`，须对照当前版本核实。用实例/进程身份及启动时间验证窗口内无重启，不能只检查负差值（重置后可能又增长到更大值）。缺实例、重启、零分母、重复采样时记 N/A 并说明；禁止直接平均各实例的采信率。
 
 ## 官方参考
 

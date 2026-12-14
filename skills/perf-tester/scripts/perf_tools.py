@@ -216,29 +216,29 @@ def plan(session, case, concurrency, rate):
 
 def acceptance(case, run):
     if case['scenario'] == 'P':
-        return {'percent': None, 'reason': '纯 P 采信率不适用'}
+        return {'ratio': None, 'reason': '纯 P 采信率不适用'}
     if run.get('speculative_enabled') is not True:
-        return {'percent': None, 'reason': '未启用或未确认投机解码'}
+        return {'ratio': None, 'reason': '未启用或未确认投机解码'}
     rows = run.get('speculative_counters') or []
     expected = run.get('expected_decode_instances') or []
     if not expected or len(set(expected)) != len(expected):
-        return {'percent': None, 'reason': '缺少唯一 D 实例清单'}
+        return {'ratio': None, 'reason': '缺少唯一 D 实例清单'}
     names = [row['instance'] for row in rows]
     if len(set(names)) != len(names) or set(names) != set(expected):
-        return {'percent': None, 'reason': 'D 实例缺失或重复'}
+        return {'ratio': None, 'reason': 'D 实例缺失或重复'}
     accepted = drafted = 0
     for row in rows:
         if row.get('same_process_window_verified') is not True:
-            return {'percent': None, 'reason': '窗口内进程身份未确认或发生重启'}
+            return {'ratio': None, 'reason': '窗口内进程身份未确认或发生重启'}
         for key in ('accepted_start', 'accepted_end', 'drafted_start', 'drafted_end'):
             number(row[key], key, 0, True)
         a = row['accepted_end'] - row['accepted_start']
         d = row['drafted_end'] - row['drafted_start']
         if a < 0 or d < 0 or a > d:
-            return {'percent': None, 'reason': '计数器重置或增量不合法'}
+            return {'ratio': None, 'reason': '计数器重置或增量不合法'}
         accepted += a
         drafted += d
-    return {'percent': accepted / drafted * 100 if drafted else None,
+    return {'ratio': accepted / drafted if drafted else None,
             'accepted_delta': accepted, 'drafted_delta': drafted,
             'reason': '全部 D 实例同窗口加权差分' if drafted else 'drafted 分母为零'}
 
@@ -252,7 +252,7 @@ REPORT_COLUMNS = (
     ('*QPS', 'qps'),
     ('*TPOT平均(ms)', 'tpot_mean_ms'),
     ('ITL', 'itl_ms'),
-    ('采信率', 'acceptance_pct'),
+    ('采信率', 'acceptance_ratio'),
     ('*输入吞吐(tps)', 'input_tps'),
     ('*单卡输入吞吐(tps)', 'input_tps_per_device'),
     ('*输出吞吐(tps)', 'output_tps'),
@@ -260,7 +260,7 @@ REPORT_COLUMNS = (
 )
 
 REPORT_NOT_APPLICABLE = {
-    'P': {'tpot_mean_ms', 'itl_ms', 'acceptance_pct', 'output_tps', 'output_tps_per_device'},
+    'P': {'tpot_mean_ms', 'itl_ms', 'acceptance_ratio', 'output_tps', 'output_tps_per_device'},
     'D': {'ttft_mean_ms', 'qps', 'input_tps', 'input_tps_per_device'},
     'PD': set(),
 }
@@ -306,7 +306,7 @@ def report_table(case, run):
     values.update(per_card)
     for _, key in REPORT_COLUMNS:
         if key not in values:
-            values[key] = rate['percent'] if key == 'acceptance_pct' else metrics.get(key)
+            values[key] = rate['ratio'] if key == 'acceptance_ratio' else metrics.get(key)
     not_applicable = REPORT_NOT_APPLICABLE[case['scenario']]
     for key in not_applicable:
         values[key] = '/'
@@ -321,14 +321,13 @@ def report_table(case, run):
         elif value is None:
             cells.append('N/A')
             missing.append(key)
-            notes[key] = (rate['reason'] if key == 'acceptance_pct' else
+            notes[key] = (rate['reason'] if key == 'acceptance_ratio' else
                           card_notes.get(key) or metric_notes.get(key) or
                           '该轮结果未提供此指标，需补充采集或说明不适用原因')
             nonempty(notes[key], 'metric_notes.' + key)
         else:
             number(value, key)
-            rendered = str(value)
-            cells.append(rendered + '%' if key == 'acceptance_pct' else rendered)
+            cells.append(str(value))
     header = '| ' + ' | '.join(label.replace('*', r'\*') for label, _ in REPORT_COLUMNS) + ' |'
     separator = '| ' + ' | '.join('---' for _ in REPORT_COLUMNS) + ' |'
     row = '| ' + ' | '.join(cells) + ' |'
@@ -482,7 +481,7 @@ def main():
             if args.output:
                 require(Path(args.output).suffix.lower() == '.md', '表格片段输出路径必须使用 .md 扩展名')
             serialized = result['report_table_md'] + f"\n\n验收状态：{result['status']}；采信第 {result['selected_iteration']} 遍。\n"
-            serialized += '\n总请求数、最大并发数、请求频率来自实际命令；单卡吞吐由该轮实测吞吐除以对应角色的物理卡数计算；其余来自该轮结果。ITL 为 mean ms，采信率为百分比。\n'
+            serialized += '\n总请求数、最大并发数、请求频率来自实际命令；单卡吞吐由该轮实测吞吐除以对应角色的物理卡数计算；其余来自该轮结果。ITL 为 mean ms，采信率为 0 到 1 的比例，单位为 1。\n'
             serialized += '\n/ 表示该场景按报告约定不展示的指标；N/A 表示适用指标缺失或当前不可用。\n'
             for key, item in result['report_calculations'].items():
                 detail = (f"{key}（{item['role']} 侧）：{item['formula']}；硬件：{item['hardware']}；"

@@ -33,7 +33,7 @@ class PerformanceTests(unittest.TestCase):
     def test_valid_fixture(self):
         result = perf.assess(self.session, self.p, self.evidence)
         self.assertEqual(result['status'], 'PASS')
-        self.assertIsNone(result['acceptance']['percent'])
+        self.assertIsNone(result['acceptance']['ratio'])
 
     def test_table_separates_command_values_from_results(self):
         run = self.evidence['final_runs'][1]
@@ -140,7 +140,7 @@ class PerformanceTests(unittest.TestCase):
                        accepted_start=0, accepted_end=8, drafted_start=0, drafted_end=10)])
         original = copy.deepcopy(run)
         for case, hidden in (
-                (self.p, {'tpot_mean_ms', 'itl_ms', 'acceptance_pct', 'output_tps', 'output_tps_per_device'}),
+                (self.p, {'tpot_mean_ms', 'itl_ms', 'acceptance_ratio', 'output_tps', 'output_tps_per_device'}),
                 (self.d, {'ttft_mean_ms', 'qps', 'input_tps', 'input_tps_per_device'}),
                 (self.pd, set())):
             with self.subTest(scenario=case['scenario']):
@@ -155,6 +155,9 @@ class PerformanceTests(unittest.TestCase):
                         self.assertNotIn(key, result['report_notes'])
                         self.assertNotIn(key, result['report_missing_metrics'])
                         self.assertNotIn(key, result['report_calculations'])
+                    elif key == 'acceptance_ratio':
+                        self.assertEqual(result['report_row'][key], 0.8)
+                        self.assertEqual(cell, '0.8')
                     else:
                         self.assertIsInstance(result['report_row'][key], (int, float))
         self.assertEqual(run, original)
@@ -390,23 +393,29 @@ class PerformanceTests(unittest.TestCase):
                     'accepted_start': 0, 'accepted_end': 90, 'drafted_start': 0, 'drafted_end': 100},
                    {'instance': 'd2', 'same_process_window_verified': True,
                     'accepted_start': 0, 'accepted_end': 10, 'drafted_start': 0, 'drafted_end': 50}]}
-        self.assertAlmostEqual(perf.acceptance(self.d, run)['percent'], 100 / 150 * 100)
+        self.assertAlmostEqual(perf.acceptance(self.d, run)['ratio'], 100 / 150)
         run['speculative_counters'][0]['same_process_window_verified'] = False
-        self.assertIsNone(perf.acceptance(self.d, run)['percent'])
+        self.assertIsNone(perf.acceptance(self.d, run)['ratio'])
         run['speculative_counters'][0]['same_process_window_verified'] = True
         run['speculative_counters'][0]['accepted_start'] = 91
-        self.assertIsNone(perf.acceptance(self.d, run)['percent'])
+        self.assertIsNone(perf.acceptance(self.d, run)['ratio'])
         run['speculative_counters'].pop()
-        self.assertIsNone(perf.acceptance(self.d, run)['percent'])
+        self.assertIsNone(perf.acceptance(self.d, run)['ratio'])
 
     def test_zero_drafts_and_disabled_speculation(self):
         run = {'speculative_enabled': True, 'expected_decode_instances': ['d1'],
                'speculative_counters': [{'instance': 'd1', 'same_process_window_verified': True,
                                         'accepted_start': 0, 'accepted_end': 0,
                                         'drafted_start': 0, 'drafted_end': 0}]}
-        self.assertIsNone(perf.acceptance(self.d, run)['percent'])
+        self.assertIsNone(perf.acceptance(self.d, run)['ratio'])
+        counter = run['speculative_counters'][0]
+        counter['drafted_end'] = 10
+        for accepted, expected in ((0, 0), (10, 1)):
+            with self.subTest(accepted=accepted):
+                counter['accepted_end'] = accepted
+                self.assertEqual(perf.acceptance(self.d, run)['ratio'], expected)
         run['speculative_enabled'] = False
-        self.assertIsNone(perf.acceptance(self.d, run)['percent'])
+        self.assertIsNone(perf.acceptance(self.d, run)['ratio'])
 
     def test_cli_command_is_posix_quoted(self):
         import shlex

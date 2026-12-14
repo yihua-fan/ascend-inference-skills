@@ -73,6 +73,8 @@ python scripts/perf_tools.py plan session.json CASE_ID --concurrency 4 --request
 
 启用投机解码时 `expected_decode_instances` 列出全部 D 实例唯一 ID；`speculative_counters` 每项含 `instance`、`same_process_window_verified`、`accepted_start/end`、`drafted_start/end`。每实例应先按标签序列正确汇总，禁止重复计数。若取窗口日志增量，可以将 start=0、end=增量并在证据中标明来源。窗口/重启检查由采集者保证，脚本拒绝缺实例、重复实例、负差值、accepted 大于 drafted 或零分母的统计结论。
 
+采信率在验收结果中使用 `acceptance.ratio`，在报告行中使用 `report_row.acceptance_ratio`，均按 0 到 1 的比例记录，单位为 1。缺少有效统计时数值为 null，表格显示 N/A；纯 P 的报告行和表格仍用 `/`。读取历史百分数结果时，仅对旧字段 `acceptance.percent` 和 `report_row.acceptance_pct` 中的数值除以 100 一次，原始计数器无需转换。
+
 ## 报告结果字段
 
 每个 case 的报告表按以下顺序保留全部 13 列，表头中的星号为字面字符，在 Markdown 中写成 `\*`。总请求数、最大并发数、请求频率这三个字段以实际执行命令为准，不以计划或成功请求计数替代；其他指标使用同一轮、同一结果统计窗口；单卡吞吐由该窗口实测总吞吐与该轮已核实物理卡数计算。
@@ -91,7 +93,7 @@ python scripts/perf_tools.py plan session.json CASE_ID --concurrency 4 --request
 | \*QPS | metrics.qps / 测试结果 | Request Throughput，request/s |
 | \*TPOT平均(ms) | metrics.tpot_mean_ms / 测试结果 | 同窗口均值；输出仅一个 token 时不适用 |
 | ITL | metrics.itl_ms / 测试结果 | 默认同窗口 mean，单位 ms；无 token 间隔时不适用；不能用 TPOT 代替 |
-| 采信率 | 同轮全部 D 实测 accepted/drafted 增量 | 使用 acceptance 计算，显示百分比；纯 P 填 `/`；D/PD 未启用或统计无效时 N/A |
+| 采信率 | 同轮全部 D 实测 accepted/drafted 增量 | 按 [加权公式](methodology.md#投机解码采信率) 计算，显示比例（单位为 1），如 `0.8`；纯 P 填 `/`；D/PD 未启用或统计无效时 N/A |
 | \*输入吞吐(tps) | metrics.input_tps / 测试结果 | 输入 token/s，不用输入长度×QPS 补算 |
 | \*单卡输入吞吐(tps) | report_row.input_tps_per_device / 计算 | 实测 input_tps ÷ 对应角色物理卡数（P/PD 用 P；纯 D 填 `/`） |
 | \*输出吞吐(tps) | metrics.output_tps / 测试结果 | 输出 token/s，不是输入+输出总吞吐 |
@@ -127,7 +129,7 @@ python scripts/perf_tools.py assess session.json CASE_ID evidence.json --output 
 python scripts/perf_tools.py assess session.json PD_CASE evidence.json --baseline p-evidence.json --output run/assessment.json
 ```
 
-`status` 为 PASS（所有适用的数值门槛通过）、FAIL（至少一项适用门槛失败）、PENDING（还缺有效 PD 对照）、INVALID（所选轮次无效）。另行输出 `latency`、`pd_comparison`，必须分别写入报告；投机率不可用时独立记 N/A 并披露。
+`status` 为 PASS（所有适用的数值门槛通过）、FAIL（至少一项适用门槛失败）、PENDING（还缺有效 PD 对照）、INVALID（所选轮次无效）。另行输出 `latency`、`pd_comparison`，必须分别写入报告；投机采信率不可用时独立记 N/A 并披露。
 
 `assess` 同时输出采信遍的 `report_row`、`report_table_md`、`report_missing_metrics`（缺失或不适用字段）、`report_notes` 和 `report_calculations`（每项分母、角色、公式及计卡证据）。表格数据只来自该采信遍，不跨遍拼接。需要单独的 Markdown 表格片段时使用：
 

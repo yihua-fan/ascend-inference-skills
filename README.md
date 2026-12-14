@@ -10,12 +10,13 @@
 | [acc-tester](skills/acc-tester/SKILL.md) | 对已部署模型执行指定数据集的精度测试 |
 | [profiling-collector](skills/profiling-collector/SKILL.md) | 采集并解析指定时长的 profiling |
 | [vllm-ascend-setup](skills/vllm-ascend-setup/SKILL.md) | 在指定容器中安装指定版本的 vLLM、vLLM-Ascend |
+| [pr-writer](skills/pr-writer/SKILL.md) | 结合指定 GitHub PR 的代码改动、可选测试结果及其他说明，生成英文 PR 描述草稿 |
 
 ## 在 Codex 中安装和使用
 
 ### 1. 安装 Skill
 
-本仓库中的每个 Skill 都是独立目录，包含完整的 `SKILL.md`、辅助脚本、参考文档和资源模板，可以单独安装，无需下载整个仓库。
+本仓库中的每个 Skill 都是独立目录，包含 `SKILL.md` 和所需的辅助脚本、参考文档或模板，可以单独安装，无需下载整个仓库。
 
 使用 Codex 自带的 `$skill-installer` 安装指定 Skill。
 
@@ -47,7 +48,7 @@ $perf-tester 测试以下已部署模型的性能 case
 测试 case：
 1. 纯 P 输入 16k，输出 1，配置 Prefix Cache 命中率 0%，卡 TTFT 4s
 2. 纯 D 输入 16k，输出 1k，配置 Prefix Cache 命中率 100%，卡 TPOT 20ms
-3. 完整 PD：输入 16k，输出 1k，配置 Prefix Cache 命中率 90%，卡 TTFT 10s，卡 TPOT 20ms
+3. 完整 PD：输入 16k，输出 1k，配置 Prefix Cache 命中率 0%，卡 TTFT 10s，卡 TPOT 20ms
 ```
 
 #### `acc-tester` 调用示例
@@ -90,3 +91,13 @@ vllm-ascend: 在main最新叠加PR20946
 ```
 
 仅指定一个组件时只处理该组件。若目标源码与实际安装均已满足要求，则跳过该组件的源码切换、编译和安装。未指定基线时，在容器当前镜像源码上叠加 PR/commit/patch；明确要求 main 最新时，先获取远程 main 的最新提交。默认使用 `/vllm-workspace` 下的源码目录，无法确认可复用现有算子时执行全量编译。示例版本与 PR 仅表示输入格式，使用时按实际需要指定。
+
+#### `pr-writer` 调用示例
+
+```text
+$pr-writer 生成 PR 描述信息
+PR：https://github.com/vllm-project/vllm-ascend/pull/22164
+说明（可选）：可补充精度或性能测试结果、改动背景等信息，无相关内容时可省略此行。
+```
+
+默认按[三节模板](skills/pr-writer/assets/pr-description.md)生成英文 Markdown 草稿，涵盖改动及原因、用户影响和测试情况，不修改远端 PR。
