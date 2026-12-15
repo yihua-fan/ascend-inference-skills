@@ -100,4 +100,4 @@ PR：https://github.com/vllm-project/vllm-ascend/pull/22164
 说明（可选）：可补充精度或性能测试结果、改动背景等信息，无相关内容时可省略此行。
 ```
 
-默认按[三节模板](skills/pr-writer/assets/pr-description.md)生成英文 Markdown 草稿，涵盖改动及原因、用户影响和测试情况，不修改远端 PR。
+默认按[PR 模板](skills/pr-writer/assets/pr-description.md)生成英文 Markdown 草稿，说明改动及原因、用户影响和测试情况，并根据实际改动与测试证据勾选 Checklist。不会修改远端 PR。
