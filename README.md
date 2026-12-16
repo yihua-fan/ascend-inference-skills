@@ -48,7 +48,8 @@ $perf-tester 测试以下已部署模型的性能 case
 测试 case：
 1. 纯 P 输入 16k，输出 1，配置 Prefix Cache 命中率 0%，卡 TTFT 4s
 2. 纯 D 输入 16k，输出 1k，配置 Prefix Cache 命中率 100%，卡 TPOT 20ms
-3. 完整 PD：输入 16k，输出 1k，配置 Prefix Cache 命中率 0%，卡 TTFT 10s，卡 TPOT 20ms
+3. 完整 PD：输入 16k，输出 1k（单前缀），配置 Prefix Cache 命中率 0%，卡 TTFT 10s，卡 TPOT 20ms
+4. 完整 PD：输入 16k，输出 1k（多前缀），配置 Prefix Cache 命中率 0%，卡 TTFT 10s，卡 TPOT 20ms
 ```
 
 #### `acc-tester` 调用示例
